@@ -42,11 +42,11 @@ export const analyzeJournalWithAI = async ({ journalText, mood, moodScore }) => 
 /**
  * Trigger Gemini Vision AI analysis for webcam face snapshot
  */
-export const analyzeFaceWithAI = async (imageBase64) => {
+export const analyzeFaceWithAI = async (imageBase64, faceMetrics = {}) => {
   const response = await fetch(`${API_BASE}/ai/analyze-face`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ imageBase64 })
+    body: JSON.stringify({ imageBase64, faceMetrics })
   });
 
   if (!response.ok) {
