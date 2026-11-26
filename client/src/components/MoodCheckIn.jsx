@@ -1,4 +1,5 @@
 import React from 'react';
+import { Camera, Sparkles } from 'lucide-react';
 
 export const MOODS = [
   { id: 'rad', emoji: '🤩', label: 'Rad', score: 5, color: 'from-amber-400 to-orange-500', bg: 'bg-amber-50 border-amber-300' },
@@ -20,15 +21,29 @@ export const AVAILABLE_TAGS = [
   'Self-Care'
 ];
 
-export default function MoodCheckIn({ selectedMood, onSelectMood, selectedTags, onToggleTag }) {
+export default function MoodCheckIn({ selectedMood, onSelectMood, selectedTags, onToggleTag, onOpenScanner }) {
   return (
     <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
-      <h2 className="text-lg font-semibold text-slate-800 mb-1">
-        How are you feeling right now?
-      </h2>
-      <p className="text-sm text-slate-500 mb-6">
-        Select the emoji that best captures your current mental state. Completely private.
-      </p>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+        <div>
+          <h2 className="text-lg font-semibold text-slate-800 mb-1">
+            How are you feeling right now?
+          </h2>
+          <p className="text-sm text-slate-500">
+            Select an emoji or scan your face with AI camera. Completely private.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={onOpenScanner}
+          className="flex items-center space-x-2 px-3.5 py-2 bg-gradient-to-r from-teal-500 to-emerald-600 hover:from-teal-600 hover:to-emerald-700 text-white rounded-xl text-xs font-semibold shadow-sm shadow-emerald-500/20 active:scale-95 transition-all self-start sm:self-auto shrink-0"
+        >
+          <Camera className="w-4 h-4" />
+          <span>Scan Face with AI</span>
+          <Sparkles className="w-3.5 h-3.5 text-emerald-200" />
+        </button>
+      </div>
 
       {/* Mood Selector Cards */}
       <div className="grid grid-cols-5 gap-2 sm:gap-4 mb-6">

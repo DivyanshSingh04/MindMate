@@ -8,6 +8,7 @@ import BreathingExercise from './components/BreathingExercise';
 import CopingToolkit from './components/CopingToolkit';
 import MoodAnalytics from './components/MoodAnalytics';
 import PastEntries from './components/PastEntries';
+import CameraMoodScanner from './components/CameraMoodScanner';
 import {
   getAnonymousId,
   resetAnonymousId,
@@ -34,6 +35,7 @@ export default function App() {
 
   // Modal State
   const [showBreathing, setShowBreathing] = useState(false);
+  const [showCameraScanner, setShowCameraScanner] = useState(false);
 
   // Initialize Anonymous Session
   useEffect(() => {
@@ -123,6 +125,13 @@ export default function App() {
     }
   };
 
+  const handleMoodDetectedFromCamera = (detectedMood, suggestedTags = []) => {
+    setSelectedMood(detectedMood);
+    if (suggestedTags.length > 0) {
+      setSelectedTags((prev) => Array.from(new Set([...prev, ...suggestedTags])));
+    }
+  };
+
   return (
     <div className="min-h-screen flex flex-col font-sans">
       {/* Navigation Bar */}
@@ -154,6 +163,7 @@ export default function App() {
               onSelectMood={setSelectedMood}
               selectedTags={selectedTags}
               onToggleTag={handleToggleTag}
+              onOpenScanner={() => setShowCameraScanner(true)}
             />
 
             {/* Step 2: Journal Editor & Gemini AI Action */}
@@ -202,6 +212,13 @@ export default function App() {
       {showBreathing && (
         <BreathingExercise onClose={() => setShowBreathing(false)} />
       )}
+
+      {/* Camera Face Mood Scanner Modal */}
+      <CameraMoodScanner
+        isOpen={showCameraScanner}
+        onClose={() => setShowCameraScanner(false)}
+        onMoodDetected={handleMoodDetectedFromCamera}
+      />
 
       {/* Footer */}
       <footer className="border-t border-slate-200/60 bg-white/50 py-6 text-center text-xs text-slate-400">

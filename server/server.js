@@ -26,6 +26,15 @@ app.use(morgan('dev'));
 app.use('/api/moods', moodRoutes);
 app.use('/api/ai', aiRoutes);
 
+// Root endpoint
+app.get('/', (req, res) => {
+  res.status(200).json({
+    message: '🧠 MindMate API Server is running successfully!',
+    frontendUrl: 'http://localhost:5173',
+    docs: 'Available endpoints: /api/moods, /api/ai/analyze, /api/health'
+  });
+});
+
 // Health check endpoint
 app.get('/api/health', (req, res) => {
   res.status(200).json({

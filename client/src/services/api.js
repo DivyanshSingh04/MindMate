@@ -40,6 +40,23 @@ export const analyzeJournalWithAI = async ({ journalText, mood, moodScore }) => 
 };
 
 /**
+ * Trigger Gemini Vision AI analysis for webcam face snapshot
+ */
+export const analyzeFaceWithAI = async (imageBase64) => {
+  const response = await fetch(`${API_BASE}/ai/analyze-face`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ imageBase64 })
+  });
+
+  if (!response.ok) {
+    throw new Error('Failed to analyze facial expression');
+  }
+
+  return response.json();
+};
+
+/**
  * Save mood check-in along with optional journal and AI recommendations
  */
 export const saveMoodCheckIn = async (entryData) => {
