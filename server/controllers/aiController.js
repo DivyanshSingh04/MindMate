@@ -1,18 +1,154 @@
 import { GoogleGenerativeAI } from '@google/generative-ai';
 
 /**
- * Intelligent fallback generator in case API key is missing or quota is exhausted.
- * Ensures the student demo always works seamlessly!
+ * Catalog of 20+ Evidence-Based Coping Activities Strictly Mapped by Student Mood
  */
-const generateFallbackAnalysis = (journalText, moodScore) => {
+const MOOD_EXERCISES = {
+  awful: [
+    {
+      type: 'grounding',
+      title: 'Cold Water Vagus Nerve Reset',
+      duration: '1 min',
+      instruction: 'Splash ice-cold water on your eyes and cheeks, or press an ice cube to the back of your neck. Triggers the mammalian dive reflex to immediately slow rapid heart rates and stop spiraling panic.'
+    },
+    {
+      type: 'breathing',
+      title: 'Physiological Sigh (Emergency De-escalation)',
+      duration: '2 mins',
+      instruction: 'Take two sharp sniffs in through your nose (one deep, one quick topper), then exhale fully and slowly through your mouth. Repeat 5 times to immediately discharge acute adrenaline.'
+    },
+    {
+      type: 'study-break',
+      title: 'Total Academic Shutdown',
+      duration: '20 mins',
+      instruction: 'Close your laptop lid, put your phone in another room or on Do Not Disturb, and lie flat on your bed in low light. Give your brain permission to completely power down.'
+    },
+    {
+      type: 'reflection',
+      title: 'Radical Self-Compassion Anchor',
+      duration: '3 mins',
+      instruction: 'Place one hand on your heart and one on your stomach. Repeat: "This is a moment of severe suffering, but it is temporary. I do not have to solve my entire life or academic future right now."'
+    }
+  ],
+  bad: [
+    {
+      type: 'breathing',
+      title: '4-7-8 Parasympathetic Sedative Breathing',
+      duration: '3 mins',
+      instruction: 'Inhale through nose for 4s, hold gently for 7s, exhale audibly through mouth for 8s. Repeat 4 times to stimulate deep neurological calm.'
+    },
+    {
+      type: 'study-break',
+      title: 'Worry Purge / Cognitive RAM Dump',
+      duration: '5 mins',
+      instruction: 'Take a raw sheet of paper and scribble down every deadline, fear, or task without filtering. Getting it out of working memory instantly frees cognitive bandwidth.'
+    },
+    {
+      type: 'walk',
+      title: 'Sensory 5-4-3 Grounding Walk',
+      duration: '10 mins',
+      instruction: 'Step outside or into a hallway without your phone. Count 5 colors you see, 4 textures you touch, and 3 distinct ambient sounds.'
+    },
+    {
+      type: 'music',
+      title: 'Delta & Theta Calming Soundscape',
+      duration: '15 mins',
+      instruction: 'Listen to slow ambient drone or rainfall sounds to slow down overactive beta brainwaves caused by deadline anxiety.'
+    }
+  ],
+  meh: [
+    {
+      type: 'study-break',
+      title: '5-Minute Micro-Pomodoro Kickstart',
+      duration: '5 mins',
+      instruction: 'Stuck in an unmotivated slump? Set a timer for just 5 minutes and work on ONE tiny sentence or line of code. Action creates motivation, not vice-versa.'
+    },
+    {
+      type: 'walk',
+      title: 'Dopamine Sun & Stride Boost',
+      duration: '10 mins',
+      instruction: 'Step out into direct natural daylight for a fast 10-minute walk. Natural sunlight entering the retina triggers a dopamine spike to bust brain fog.'
+    },
+    {
+      type: 'breathing',
+      title: 'Box Breathing (4-4-4-4 Focus)',
+      duration: '3 mins',
+      instruction: 'Inhale 4s, hold 4s, exhale 4s, hold 4s. Used by special forces to quickly shake off lethargy and regain sharp mental clarity.'
+    },
+    {
+      type: 'music',
+      title: 'Lo-Fi Chillhop & Beta Rhythms',
+      duration: '15 mins',
+      instruction: 'Play 80-90 BPM instrumental hip-hop or electronic beats to gently elevate focus without causing nervousness.'
+    }
+  ],
+  good: [
+    {
+      type: 'reflection',
+      title: '3 Micro-Wins Gratitude Log',
+      duration: '3 mins',
+      instruction: 'Anchor your balanced state by writing down 3 small things that went well today: a concept understood, a kind text, or finishing a lecture.'
+    },
+    {
+      type: 'study-break',
+      title: '20-20-20 Vision & Posture Reset',
+      duration: '5 mins',
+      instruction: 'Look at an object 20 feet away for 20 seconds. Stand up, interlace fingers behind your back, open your chest, and take 3 deep belly breaths.'
+    },
+    {
+      type: 'music',
+      title: 'Binaural Alpha Waves (Flow State)',
+      duration: '20 mins',
+      instruction: 'Listen to 10-12 Hz audio to sustain your steady, calm problem-solving mindset without cognitive fatigue.'
+    },
+    {
+      type: 'walk',
+      title: 'Mindful Campus Stroll',
+      duration: '15 mins',
+      instruction: 'Take a relaxed lap around campus, noticing greenery or cool breeze. Let your subconscious mind organize recent study concepts.'
+    }
+  ],
+  rad: [
+    {
+      type: 'study-break',
+      title: 'High-Momentum Deep Sprint',
+      duration: '25 mins',
+      instruction: 'You have peak dopamine and high mental clarity right now! Channel this wave into your hardest pending problem or toughest assignment.'
+    },
+    {
+      type: 'reflection',
+      title: 'Victory Anchor & Future Proofing',
+      duration: '2 mins',
+      instruction: 'Take a deliberate mental snapshot of how confident and capable you feel right now. Remember this feeling next time self-doubt creeps in.'
+    },
+    {
+      type: 'walk',
+      title: 'Celebration Stride & Shakeout',
+      duration: '10 mins',
+      instruction: 'Step away from the screen, shake out your arms and legs, grab fresh water, and acknowledge how far you have come this semester.'
+    },
+    {
+      type: 'music',
+      title: 'High-Vibe Euphoric Instrumental',
+      duration: '15 mins',
+      instruction: 'Put on energetic synthwave or uplifting orchestral tracks to celebrate your progress and keep the momentum alive.'
+    }
+  ]
+};
+
+/**
+ * Intelligent fallback generator in case API key is missing or quota is exhausted.
+ * Accurately adapts burnout score, sentiment, AND exercises to the specific mood!
+ */
+const generateFallbackAnalysis = (journalText, mood = 'meh', moodScore = 3) => {
   const lower = journalText.toLowerCase();
   const triggers = [];
-  let burnoutScore = 25;
+  let burnoutScore = 20;
   let stressLevel = 'Low';
 
   if (lower.includes('exam') || lower.includes('test') || lower.includes('assignment') || lower.includes('submission')) {
     triggers.push('Academic deadlines & exams');
-    burnoutScore += 35;
+    burnoutScore += 30;
   }
   if (lower.includes('tired') || lower.includes('sleep') || lower.includes('exhausted') || lower.includes('drained')) {
     triggers.push('Sleep deficit & physical fatigue');
@@ -22,48 +158,45 @@ const generateFallbackAnalysis = (journalText, moodScore) => {
     triggers.push('Interpersonal & social dynamics');
     burnoutScore += 20;
   }
-  if (moodScore <= 2) {
-    burnoutScore = Math.min(95, burnoutScore + 20);
+
+  // Correlate with selected mood
+  if (mood === 'awful') {
+    burnoutScore = Math.max(82, burnoutScore + 35);
+    stressLevel = 'Severe';
+  } else if (mood === 'bad') {
+    burnoutScore = Math.max(60, burnoutScore + 20);
+    stressLevel = 'High';
+  } else if (mood === 'meh') {
+    burnoutScore = Math.max(35, Math.min(58, burnoutScore));
+    stressLevel = 'Moderate';
+  } else if (mood === 'good') {
+    burnoutScore = Math.min(30, burnoutScore);
+    stressLevel = 'Low';
+  } else if (mood === 'rad') {
+    burnoutScore = Math.min(15, burnoutScore);
+    stressLevel = 'Low';
   }
 
-  if (burnoutScore >= 75) stressLevel = 'Severe';
-  else if (burnoutScore >= 50) stressLevel = 'High';
-  else if (burnoutScore >= 30) stressLevel = 'Moderate';
+  const moodKey = MOOD_EXERCISES[mood] ? mood : 'meh';
+  const selectedCoping = MOOD_EXERCISES[moodKey];
 
   return {
-    burnoutScore: Math.min(100, burnoutScore),
+    burnoutScore: Math.min(100, Math.max(5, burnoutScore)),
     stressLevel,
-    sentiment: moodScore <= 2 ? 'Anxious & Overburdened' : moodScore === 3 ? 'Reflective / Steady' : 'Positive & Optimistic',
-    primaryTriggers: triggers.length > 0 ? triggers : ['General academic routine'],
+    sentiment: mood === 'awful'
+      ? 'Severely Overwhelmed / Crisis Burnout'
+      : mood === 'bad'
+      ? 'Anxious & High Cognitive Load'
+      : mood === 'meh'
+      ? 'Unmotivated / Experiencing Mental Slump'
+      : mood === 'good'
+      ? 'Calm, Balanced & Steady'
+      : 'Joyful, Energized & High Momentum',
+    primaryTriggers: triggers.length > 0 ? triggers : [mood === 'awful' || mood === 'bad' ? 'Academic Pressure' : 'Daily Routine'],
     summary: journalText.length > 0
-      ? `Your thoughts indicate you are managing several responsibilities. Noticeable emphasis on ${triggers[0] || 'daily schedule'}. Taking structured micro-breaks will help reset your cognitive bandwidth.`
-      : 'Quick check-in recorded. Remember to stay hydrated and take a pause when tension builds up.',
-    copingRecommendations: [
-      {
-        type: 'breathing',
-        title: '4-7-8 Parasympathetic Reset',
-        duration: '3 mins',
-        instruction: 'Inhale through nose for 4 seconds, hold gently for 7 seconds, exhale audibly through mouth for 8 seconds. Repeat 4 times.'
-      },
-      {
-        type: 'study-break',
-        title: '20-20-20 Visual Refresh',
-        duration: '5 mins',
-        instruction: 'Every 20 minutes, look at an object at least 20 feet away for 20 seconds. Stand up and roll your shoulders.'
-      },
-      {
-        type: 'walk',
-        title: 'Unplugged Mindful Stroll',
-        duration: '10 mins',
-        instruction: 'Take a short lap around your campus or room without checking your phone. Pay attention to 3 things you hear and 3 colors you see.'
-      },
-      {
-        type: 'music',
-        title: 'Binaural Alpha Waves / Lo-Fi Focus',
-        duration: '15 mins',
-        instruction: 'Listen to 60 BPM ambient or lo-fi beats to synchronize brainwaves to a calm, focused flow state.'
-      }
-    ]
+      ? `Your check-in reflects that you are experiencing a "${mood}" state with focus on ${triggers[0] || 'your academic schedule'}. We've customized your coping toolkit specifically for this emotional bandwidth.`
+      : `Mood logged as "${mood}". Here are evidence-based coping exercises tailored specifically to help you reset and thrive right now.`,
+    copingRecommendations: selectedCoping
   };
 };
 
@@ -78,7 +211,7 @@ export const analyzeJournalEntry = async (req, res) => {
 
     // If no API key or empty journal, use safe intelligent fallback
     if (!apiKey || apiKey === 'your_gemini_api_key_here' || !journalText.trim()) {
-      const fallbackResult = generateFallbackAnalysis(journalText, moodScore);
+      const fallbackResult = generateFallbackAnalysis(journalText, mood, moodScore);
       return res.status(200).json({
         success: true,
         source: apiKey ? 'heuristic' : 'fallback-mode',
@@ -100,7 +233,12 @@ Input Data:
 
 Task:
 Perform a structured analysis identifying burnout signals, anxiety indicators, and academic stress patterns.
-Suggest personalized, evidence-based coping activities specifically suitable for a student (e.g. breathing exercises, walks, lo-fi music, study breaks, grounding).
+Suggest 3 to 4 personalized, evidence-based coping activities specifically tailored to their emotional state ("${mood}"):
+- If "awful": Suggest crisis de-escalation (Vagus nerve cold water reset, physiological sigh, total academic shutdown).
+- If "bad": Suggest anxiety relief (4-7-8 sedative breathing, worry purge brain dump, 5-4-3-2-1 grounding walk, theta waves).
+- If "meh": Suggest motivation boost (5-min micro-pomodoro, dopamine sun stroll, box breathing 4-4-4-4, lo-fi beats).
+- If "good": Suggest flow maintenance (3 micro-wins gratitude, 20-20-20 visual stretch, alpha waves).
+- If "rad": Suggest peak momentum usage (deep focus sprint, victory anchor, celebratory shakeout).
 
 Respond ONLY with valid JSON with this exact schema:
 {
@@ -111,7 +249,7 @@ Respond ONLY with valid JSON with this exact schema:
   "summary": <compassionate 2-3 sentence validation of their state and encouragement>,
   "copingRecommendations": [
     {
-      "type": <"breathing" | "walk" | "music" | "study-break" | "grounding">,
+      "type": <"breathing" | "walk" | "music" | "study-break" | "grounding" | "reflection">,
       "title": <catchy action title>,
       "duration": <e.g. "3 mins", "10 mins">,
       "instruction": <concise, step-by-step guidance>
@@ -134,7 +272,7 @@ Do not include markdown backticks or any preamble. Output pure JSON only.
       });
     } catch (geminiError) {
       console.warn('Gemini API call failed or timed out, utilizing fallback:', geminiError.message);
-      const fallbackResult = generateFallbackAnalysis(journalText, moodScore);
+      const fallbackResult = generateFallbackAnalysis(journalText, mood, moodScore);
       return res.status(200).json({
         success: true,
         source: 'fallback-after-error',
