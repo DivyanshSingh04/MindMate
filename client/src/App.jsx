@@ -9,6 +9,7 @@ import CopingToolkit from './components/CopingToolkit';
 import MoodAnalytics from './components/MoodAnalytics';
 import PastEntries from './components/PastEntries';
 import CameraMoodScanner from './components/CameraMoodScanner';
+import EmotionDetectionPanel from './components/EmotionDetectionPanel';
 import {
   getAnonymousId,
   resetAnonymousId,
@@ -20,7 +21,7 @@ import {
 
 export default function App() {
   const [anonymousId, setAnonymousId] = useState('');
-  const [activeTab, setActiveTab] = useState('checkin'); // 'checkin' | 'analytics' | 'toolkit'
+  const [activeTab, setActiveTab] = useState('checkin'); // 'checkin' | 'analytics' | 'emotion' | 'toolkit'
 
   // Current Check-In State
   const [selectedMood, setSelectedMood] = useState(MOODS[2]); // Default 'Meh'
@@ -201,7 +202,24 @@ export default function App() {
           </div>
         )}
 
-        {/* TAB 3: COPING TOOLKIT */}
+        {/* TAB 3: EMOTION DETECTION (Full-Page Camera Scanner) */}
+        {activeTab === 'emotion' && (
+          <div className="space-y-6">
+            <div className="mb-2">
+              <h2 className="text-2xl font-bold text-slate-800">AI Facial Emotion Detection</h2>
+              <p className="text-sm text-slate-500 mt-1">
+                Use your webcam to scan your facial expression. Gemini Vision AI analyzes micro-expressions, brow tension, and smile depth to detect your real-time emotional state.
+              </p>
+            </div>
+
+            <EmotionDetectionPanel
+              onMoodDetected={handleMoodDetectedFromCamera}
+              setActiveTab={setActiveTab}
+            />
+          </div>
+        )}
+
+        {/* TAB 4: COPING TOOLKIT */}
         {activeTab === 'toolkit' && (
           <CopingToolkit onOpenBreathing={() => setShowBreathing(true)} />
         )}

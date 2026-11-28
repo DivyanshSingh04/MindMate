@@ -1,5 +1,5 @@
 import React from 'react';
-import { ShieldCheck, Sparkles, RefreshCw, HeartHandshake } from 'lucide-react';
+import { ShieldCheck, Sparkles, RefreshCw, HeartHandshake, ScanFace } from 'lucide-react';
 
 export default function Navbar({ anonymousId, onResetId, activeTab, setActiveTab }) {
   return (
@@ -43,6 +43,17 @@ export default function Navbar({ anonymousId, onResetId, activeTab, setActiveTab
             }`}
           >
             Mood Analytics
+          </button>
+          <button
+            onClick={() => setActiveTab('emotion')}
+            className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-1 ${
+              activeTab === 'emotion'
+                ? 'bg-white text-emerald-700 shadow-sm'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            <ScanFace className="w-3.5 h-3.5" />
+            Emotion Detection
           </button>
           <button
             onClick={() => setActiveTab('toolkit')}
